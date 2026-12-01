@@ -9,6 +9,7 @@ import (
 	"errors"
 	"math/rand"
 	"net"
+	"slices"
 	"strings"
 	"time"
 
@@ -185,13 +186,24 @@ func (c *utlsALPNWrapper) HandshakeContext(ctx context.Context) error {
 			return err
 		}
 		if len(c.nextProtocols) > 0 {
-			for _, extension := range c.Extensions {
-				if alpnExtension, isALPN := extension.(*utls.ALPNExtension); isALPN {
-					alpnExtension.AlpnProtocols = c.nextProtocols
-					needRebuild = true
-					break
+			c.Extensions = common.Filter(c.Extensions, func(extension utls.TLSExtension) bool {
+				switch extension := extension.(type) {
+				case *utls.ALPNExtension:
+					extension.AlpnProtocols = c.nextProtocols
+				case *utls.ApplicationSettingsExtension:
+					extension.SupportedProtocols = common.Filter(extension.SupportedProtocols, func(protocol string) bool {
+						return slices.Contains(c.nextProtocols, protocol)
+					})
+					return len(extension.SupportedProtocols) > 0
+				case *utls.ApplicationSettingsExtensionNew:
+					extension.SupportedProtocols = common.Filter(extension.SupportedProtocols, func(protocol string) bool {
+						return slices.Contains(c.nextProtocols, protocol)
+					})
+					return len(extension.SupportedProtocols) > 0
 				}
-			}
+				return true
+			})
+			needRebuild = true
 		}
 		if c.disableMLKEM {
 			for _, extension := range c.Extensions {
