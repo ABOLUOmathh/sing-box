@@ -8,7 +8,7 @@
   <a href="https://github.com/ABOLUOmathh/sing-box/releases"><img src="https://img.shields.io/github/v/release/ABOLUOmathh/sing-box?label=Release&color=3282B8" alt="GitHub release"></a>
   <a href="https://github.com/ABOLUOmathh/sing-box/actions"><img src="https://img.shields.io/badge/CI%2FCD-29%20Matrix%20Passed%20%E2%9C%93-brightgreen" alt="Build Status"></a>
   <a href="https://github.com/ABOLUOmathh/sing-box/releases"><img src="https://img.shields.io/badge/Assets-131%2B%20Full%20Matrix-blueviolet" alt="Assets"></a>
-  <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.23-00ADD8?logo=go" alt="Go Version"></a>
+  <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.26-00ADD8?logo=go" alt="Go Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-orange.svg" alt="License"></a>
 </p>
 
@@ -16,7 +16,7 @@
 
 ## 📖 项目简介 (Overview)
 
-**sing-boxHX** 是基于官方 [sing-box](https://github.com/SagerNet/sing-box) **v1.14.5** 深度适配与定制的高性能通用代理平台。
+**sing-boxHX** 是基于官方 [sing-box](https://github.com/SagerNet/sing-box) **v1.14.7** 深度适配与定制的高性能通用代理平台。
 
 针对原版在专有协议支持、客户端独立双开、iOS 巨魔免签生态以及路由器架构适配上的局限性，**sing-boxHX** 实现了底层协议原生编译、全平台全架构自动化交付，并在 iOS 与 Android 端提供了与官方原版完全隔离的专属客户端。
 
@@ -127,11 +127,11 @@
 
 ## 🛠️ 项目构建 (Building from Source)
 
-本项目依赖 Go 1.23+，并在 GitHub Actions 中配有全自动化的多平台交叉编译矩阵：
+本项目依赖 Go 1.26+，并在 GitHub Actions 中配有全自动化的多平台交叉编译矩阵：
 
 ```bash
 # 1. 克隆本仓库
-git clone -b dev-1.14.5 https://github.com/ABOLUOmathh/sing-box.git
+git clone -b dev-1.14.7 https://github.com/ABOLUOmathh/sing-box.git
 cd sing-box
 
 # 2. 编译包含所有专有协议的 sing-box 核心

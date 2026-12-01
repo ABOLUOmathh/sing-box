@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release Tag (e.g. v1.14.5-hx.1)'
+        description: 'Release Tag (e.g. v1.14.7-hx.1)'
         required: false
         default: ''
 
@@ -43,7 +43,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.4'
+          go-version: '1.26.11'
           cache: false
 
       - name: Install Apple build tools
@@ -60,7 +60,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.5-hx.1"
+            TAG_NAME="v1.14.7-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -135,7 +135,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.4'
+          go-version: '1.26.11'
           cache: false
 
       - name: Setup OpenJDK 17
@@ -157,7 +157,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.5-hx.1"
+            TAG_NAME="v1.14.7-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -242,9 +242,9 @@ jobs:
 
           # 3. Synchronize version.properties
           cat > clients/android/version.properties <<EOF
-          VERSION_CODE=750
+          VERSION_CODE=754
           VERSION_NAME=${VERSION}
-          GO_VERSION=go1.27.4
+          GO_VERSION=go1.26.11
           EOF
 
           # 4. Apply custom package name, app name, update check redirection & silent update prompt
@@ -347,7 +347,7 @@ jobs:
           cd "$ROOT_DIR"
           cat > "$ROOT_DIR/android-dist/SFA-version-metadata.json" << EOF
           {
-            "version_code": 750,
+            "version_code": 754,
             "version_name": "${VERSION}"
           }
           EOF
@@ -413,8 +413,13 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.4'
+          go-version: '1.26.11'
           cache: false
+
+      - name: Patch Go for Windows ARM64
+        if: matrix.goos == 'windows' && matrix.goarch == 'arm64'
+        shell: bash
+        run: .github/patch_go_for_windows_arm64.sh
 
       - name: Determine Version
         run: |
@@ -423,7 +428,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.5-hx.1"
+            TAG_NAME="v1.14.7-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -550,7 +555,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.4'
+          go-version: '1.26.11'
           cache: false
 
       - name: Setup Node.js
@@ -579,7 +584,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.5-hx.1"
+            TAG_NAME="v1.14.7-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -621,7 +626,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.4'
+          go-version: '1.26.11'
           cache: false
 
       - name: Setup Node.js
@@ -647,7 +652,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.5-hx.1"
+            TAG_NAME="v1.14.7-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -696,7 +701,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.5-hx.1"
+            TAG_NAME="v1.14.7-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -727,7 +732,7 @@ jobs:
             ## sing-boxHX ${{ env.VERSION }} (Full-Matrix Release with Custom Branding)
 
             ### 🇨🇳 中文说明 (Chinese Description)
-            基于官方 sing-box **v1.14.5** 深度适配四大专有协议，对齐官方标准实现 **全平台、全架构全量构建**（涵盖 Windows/macOS/Linux/Android/iOS 官方五大全套客户端 SFW/SFM/SFL/SFA/SFI，以及 Linux/BSD/OpenWrt 路由器全系资产，总计 140+ 产物）。
+            基于官方 sing-box **v1.14.7** 深度适配四大专有协议，对齐官方标准实现 **全平台、全架构全量构建**（涵盖 Windows/macOS/Linux/Android/iOS 官方五大全套客户端 SFW/SFM/SFL/SFA/SFI，以及 Linux/BSD/OpenWrt 路由器全系资产，总计 140+ 产物）。
 
             #### 🏷️ 独立包名与应用名称（双开共存，互不干扰）
             - **iOS 苹果端**:
@@ -799,4 +804,4 @@ jobs:
             ---
 
             ### 🇺🇸 English Description
-            Custom full-matrix release of sing-box **v1.14.5** with native support for 4 custom protocols, dual-channel latency testing, custom package branding (`io.nekohasekai.sfa.hx`, `sing-boxHX`), dual-app coexistence IPA/APKs, official desktop clients suite (SFW-HX, SFM-HX, SFL-HX), full OpenWrt/Arch/Alpine package matrix, and cross-platform core binaries.
+            Custom full-matrix release of sing-box **v1.14.7** with native support for 4 custom protocols, dual-channel latency testing, custom package branding (`io.nekohasekai.sfa.hx`, `sing-boxHX`), dual-app coexistence IPA/APKs, official desktop clients suite (SFW-HX, SFM-HX, SFL-HX), full OpenWrt/Arch/Alpine package matrix, and cross-platform core binaries.
