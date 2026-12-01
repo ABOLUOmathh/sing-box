@@ -14,7 +14,7 @@ permissions:
 jobs:
   build-sfm:
     name: Build Desktop macOS (SFM GUI Multi-Arch)
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
