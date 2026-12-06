@@ -442,6 +442,39 @@ index 0abf72d..6012799 100644
      {
        "identity" : "networkimage",
        "kind" : "remoteSourceControl",
+@@ -145,15 +127,6 @@
+         "version" : "1.6.0"
+       }
+     },
+-    {
+-      "identity" : "swift-issue-reporting",
+-      "kind" : "remoteSourceControl",
+-      "location" : "https://github.com/pointfreeco/swift-issue-reporting",
+-      "state" : {
+-        "revision" : "b23bb4493c439d3e05152bc167014235ba3d47fc",
+-        "version" : "2.1.2"
+-      }
+-    },
+     {
+       "identity" : "swift-markdown-ui",
+       "kind" : "remoteSourceControl",
+@@ -243,7 +216,16 @@
+         "revision" : "da6fe9beb4f7f67beb75914ca8e0d48ae48d6406",
+         "version" : "0.25.10"
+       }
++    },
++    {
++      "identity" : "xctest-dynamic-overlay",
++      "kind" : "remoteSourceControl",
++      "location" : "https://github.com/pointfreeco/xctest-dynamic-overlay",
++      "state" : {
++        "revision" : "d9308ad679143c26a30dec52daefe82f54af2b82",
++        "version" : "1.13.1"
++      }
+     }
+   ],
+   "version" : 3
+ }
 diff --git a/sing-box.xcodeproj/project.pbxproj b/sing-box.xcodeproj/project.pbxproj
 index 36d0bcb..34d411b 100644
 --- a/sing-box.xcodeproj/project.pbxproj

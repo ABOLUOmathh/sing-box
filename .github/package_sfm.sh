@@ -54,6 +54,15 @@ if target in s:
         f.write(s)
 '
 
+echo "==> Resolving Swift packages from Package.resolved..."
+xcodebuild -resolvePackageDependencies \
+  -project sing-box.xcodeproj \
+  -scheme SFM.System \
+  -derivedDataPath build/SFM.System-universal.dd \
+  -skipPackagePluginValidation \
+  -skipMacroValidation \
+  -onlyUsePackageVersionsFromResolvedFile
+
 echo "==> Building SFM for macOS Universal..."
 xcodebuild archive \
   -project sing-box.xcodeproj \

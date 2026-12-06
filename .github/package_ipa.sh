@@ -40,6 +40,15 @@ if [[ -f "$APPLE_ROOT/Library/Network/ExtensionProfile.swift" ]]; then
   sed -i 's/nonisolated deinit/deinit/g' "$APPLE_ROOT/Library/Network/ExtensionProfile.swift" 2>/dev/null || true
 fi
 
+echo "==> Resolving Swift packages from Package.resolved..."
+xcodebuild -resolvePackageDependencies \
+  -project sing-box.xcodeproj \
+  -scheme SFI \
+  -derivedDataPath "$DERIVED_DATA" \
+  -skipPackagePluginValidation \
+  -skipMacroValidation \
+  -onlyUsePackageVersionsFromResolvedFile
+
 echo "==> Compiling SFI scheme with xcodebuild..."
 xcodebuild build \
   -project sing-box.xcodeproj \
@@ -49,6 +58,7 @@ xcodebuild build \
   -derivedDataPath "$DERIVED_DATA" \
   -skipPackagePluginValidation \
   -skipMacroValidation \
+  -onlyUsePackageVersionsFromResolvedFile \
   BASE_PACKAGE_IDENTIFIER="io.nekohasekai.sfa.hx" \
   APP_GROUP_IDENTIFIER="group.io.nekohasekai.sfa.hx" \
   INFOPLIST_KEY_CFBundleDisplayName="sing-boxHX" \
