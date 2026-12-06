@@ -360,12 +360,13 @@ index 36d0bcb..6f1ce70 100644
  			);
  			productName = ApplicationLibrary;
  			productReference = 3A4EAD102A4FEAE6005435B3 /* ApplicationLibrary.framework */;
-@@ -1672,7 +1668,6 @@
+@@ -1678,8 +1674,7 @@
  				3ACE5E012EE1A91100644196 /* XCRemoteSwiftPackageReference "CodeEditSourceEditor" */,
  				3A4CA8CA2F75381F009C36CA /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
  				3A5AA1B82F7DB10900BA2A0D /* XCRemoteSwiftPackageReference "plcrashreporter" */,
 -				3AC6CFCF2FC07CA200F5B0AE /* XCRemoteSwiftPackageReference "libghostty-spm" */,
  				3AC89DD32FCD9E3B002A14E8 /* XCRemoteSwiftPackageReference "DeviceKit" */,
+ 				3AFE5E012FF1A00100C0FFE1 /* XCRemoteSwiftPackageReference "swift-perception" */,
  			);
  			productRefGroup = 3AEC20C72A45991900A63465 /* Products */;
 @@ -4086,14 +4081,6 @@
@@ -383,7 +384,7 @@ index 36d0bcb..6f1ce70 100644
  		3AC89DD32FCD9E3B002A14E8 /* XCRemoteSwiftPackageReference "DeviceKit" */ = {
  			isa = XCRemoteSwiftPackageReference;
  			repositoryURL = "https://github.com/devicekit/DeviceKit.git";
-@@ -4171,16 +4158,6 @@
+@@ -4188,19 +4184,9 @@
  			package = 3AD0F1022FD1000100000003 /* XCRemoteSwiftPackageReference "LegacyBinaryCodable" */;
  			productName = LegacyBinaryCodable;
  		};
@@ -397,6 +398,11 @@ index 36d0bcb..6f1ce70 100644
 -			package = 3AC6CFCF2FC07CA200F5B0AE /* XCRemoteSwiftPackageReference "libghostty-spm" */;
 -			productName = GhosttyTheme;
 -		};
+ 		3AFE5E012FF1A00100C0FFE2 /* Perception */ = {
+ 			isa = XCSwiftPackageProductDependency;
+ 			package = 3AFE5E012FF1A00100C0FFE1 /* XCRemoteSwiftPackageReference "swift-perception" */;
+ 			productName = Perception;
+ 		};
  /* End XCSwiftPackageProductDependency section */
  	};
  	rootObject = 3AEC20BD2A45991900A63465 /* Project object */;

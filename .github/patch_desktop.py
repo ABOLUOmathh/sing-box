@@ -37,7 +37,7 @@ def main():
     desktop_dir = os.path.join(root, "clients", "desktop")
 
     # Determine target version
-    target_version = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("VERSION", "1.14.7")
+    target_version = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("VERSION", "1.14.8")
     if target_version.startswith("v"):
         target_version = target_version[1:]
 
