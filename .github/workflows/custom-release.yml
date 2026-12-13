@@ -47,8 +47,14 @@ jobs:
           cache: false
 
       - name: Install Apple build tools
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
         run: |
-          brew install dpkg ldid
+          brew unlink openssl@1.1 2>/dev/null || true
+          brew install dpkg ldid || (brew link --overwrite openssl@3 2>/dev/null || true; command -v ldid >/dev/null && command -v dpkg-deb >/dev/null)
+          command -v ldid && command -v dpkg-deb
           make lib_install
           echo "$HOME/go/bin" >> $GITHUB_PATH
 
