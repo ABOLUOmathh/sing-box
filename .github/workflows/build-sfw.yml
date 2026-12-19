@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release Tag (e.g. v1.14.9-hx.1)'
+        description: 'Release Tag (e.g. v1.14.10-hx.1)'
         required: true
-        default: 'v1.14.9-hx.1'
+        default: 'v1.14.10-hx.1'
 
 permissions:
   contents: write
@@ -25,23 +25,23 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: clients/desktop/package.json
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-pc-windows-msvc, i686-pc-windows-msvc, aarch64-pc-windows-msvc
+          targets: x86_64-pc-windows-msvc, aarch64-pc-windows-msvc
 
       - name: Setup pnpm
         run: |
           corepack disable || true
-          npm install -g pnpm@11.28.9
+          npm install -g pnpm@12.28.0
         shell: bash
 
       - name: Determine Version

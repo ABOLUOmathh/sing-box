@@ -20,10 +20,10 @@ index 9abee43..89fbb33 100644
              } else {
                  self
 diff --git a/ApplicationLibrary/Views/Abstract/ViewModifiers.swift b/ApplicationLibrary/Views/Abstract/ViewModifiers.swift
-index 037d473..345202c 100644
+index 8106a8f..7a58009 100644
 --- a/ApplicationLibrary/Views/Abstract/ViewModifiers.swift
 +++ b/ApplicationLibrary/Views/Abstract/ViewModifiers.swift
-@@ -123,14 +123,9 @@ public extension View {
+@@ -125,14 +125,9 @@ public extension View {
          #if os(tvOS)
              buttonStyle(ActionButtonStyle())
          #else
@@ -41,7 +41,7 @@ index 037d473..345202c 100644
          #endif
      }
  }
-@@ -192,14 +187,9 @@ private struct CardStyleModifier: ViewModifier {
+@@ -194,14 +189,9 @@ private struct CardStyleModifier: ViewModifier {
      @Environment(\.colorScheme) private var colorScheme
  
      func body(content: Content) -> some View {
@@ -97,8 +97,6 @@ index 9b8969d..6fccc47 100644
 -                    Task {
 -                        await themePreference.set(newName)
 -                        pickerTheme.wrappedValue = newName
--                    }
--                }
 +                #if canImport(GhosttyTerminal)
 +                    ThemePickerView(
 +                        scheme: isDark ? .dark : .light,
@@ -109,7 +107,8 @@ index 9b8969d..6fccc47 100644
 +                            await themePreference.set(newName)
 +                            pickerTheme.wrappedValue = newName
 +                        }
-+                    }
+                     }
+-                }
 +                #else
 +                    GhosttyThemeFallbackPickerView(
 +                        isDark: isDark,
@@ -260,10 +259,10 @@ index ab9aae4..51c7aa5 100644
          }
      }
 diff --git a/Library/Network/ExtensionProfile.swift b/Library/Network/ExtensionProfile.swift
-index c0b3f90..3998a62 100644
+index f346e37..e5fb943 100644
 --- a/Library/Network/ExtensionProfile.swift
 +++ b/Library/Network/ExtensionProfile.swift
-@@ -111,7 +111,7 @@ public class ExtensionProfile: ObservableObject {
+@@ -113,7 +113,7 @@ public class ExtensionProfile {
          }
      #endif
  
@@ -272,6 +271,19 @@ index c0b3f90..3998a62 100644
          if let observer {
              NotificationCenter.default.removeObserver(observer)
          }
+diff --git a/Library/Shared/FilePath.swift b/Library/Shared/FilePath.swift
+index fbd9e3e..29d1884 100644
+--- a/Library/Shared/FilePath.swift
++++ b/Library/Shared/FilePath.swift
+@@ -5,6 +5,8 @@ public enum FilePath {
+     public static let groupName = AppConfiguration.appGroupID
+ 
+     private static let defaultSharedDirectory: URL! = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupName)
++        ?? FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.io.nekohasekai.sfa")
++        ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+ 
+     #if os(iOS)
+         public static let sharedDirectory = defaultSharedDirectory!
 diff --git a/Library/Update/GitHubUpdateChecker.swift b/Library/Update/GitHubUpdateChecker.swift
 index 34652c6..e94ca15 100644
 --- a/Library/Update/GitHubUpdateChecker.swift
@@ -286,10 +298,10 @@ index 34652c6..e94ca15 100644
  
      public static func checkAsync(track: UpdateTrack, githubToken: String = "", force: Bool = false) async throws -> UpdateInfo? {
 diff --git a/SFI/MainView.swift b/SFI/MainView.swift
-index ae10d3e..22c66ab 100644
+index 1be0688..35633fc 100644
 --- a/SFI/MainView.swift
 +++ b/SFI/MainView.swift
-@@ -110,16 +110,13 @@ struct MainView: View {
+@@ -112,16 +112,13 @@ struct MainView: View {
              page.contentView
                  .navigationTitle(page.title)
                  .toolbar {
@@ -312,7 +324,7 @@ index ae10d3e..22c66ab 100644
                      }
                  }
          }
-@@ -314,11 +311,7 @@ struct MainView: View {
+@@ -333,11 +330,7 @@ struct MainView: View {
      private struct AccessoryPillBackgroundModifier: ViewModifier {
          let cornerRadius: CGFloat
          func body(content: Content) -> some View {
@@ -325,7 +337,7 @@ index ae10d3e..22c66ab 100644
          }
      }
  
-@@ -512,11 +505,7 @@ struct MainView: View {
+@@ -510,11 +503,7 @@ struct MainView: View {
  
          private struct FABBackgroundModifier: ViewModifier {
              func body(content: Content) -> some View {
@@ -339,10 +351,10 @@ index ae10d3e..22c66ab 100644
          }
      }
 diff --git a/sing-box.xcodeproj/project.pbxproj b/sing-box.xcodeproj/project.pbxproj
-index 36d0bcb..6f1ce70 100644
+index 9f5ffaf..0f2c11d 100644
 --- a/sing-box.xcodeproj/project.pbxproj
 +++ b/sing-box.xcodeproj/project.pbxproj
-@@ -49,8 +49,6 @@
+@@ -50,8 +50,6 @@
  		3AE595822F08C3D400C13426 /* Library.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AEC211D2A459B4700A63465 /* Library.framework */; };
  		3AE595AA2F08C61600C13426 /* RootHelper in Copy Helpers */ = {isa = PBXBuildFile; fileRef = 3AE595712F08C34000C13426 /* RootHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
  		3AE595B02F08D00000C13426 /* HelperService/LaunchDaemons/io.nekohasekai.sfamt.helper.plist in Copy LaunchDaemon */ = {isa = PBXBuildFile; fileRef = 3AE595AE2F08D00000C13426 /* HelperService/LaunchDaemons/io.nekohasekai.sfamt.helper.plist */; };
@@ -351,7 +363,7 @@ index 36d0bcb..6f1ce70 100644
  		3AEAEE992A4F16430059612D /* Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3A096F862A4ED3DE00D4A2ED /* Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
  		3AEECBF22A6DF40A006A0E0C /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AF342B12A4AA520002B34AC /* NetworkExtension.framework */; };
  		3AEECC1A2A6DFA79006A0E0C /* io.nekohasekai.sfamt.system.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = 3AEECBF12A6DF40A006A0E0C /* io.nekohasekai.sfamt.system.systemextension */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-@@ -1119,8 +1117,6 @@
+@@ -1124,8 +1122,6 @@
  			packageProductDependencies = (
  				3A4A020C2B53E3DC004EFB87 /* QRCode */,
  				3A4CA8CB2F75381F009C36CA /* MarkdownUI */,
@@ -360,7 +372,7 @@ index 36d0bcb..6f1ce70 100644
  			);
  			productName = ApplicationLibrary;
  			productReference = 3A4EAD102A4FEAE6005435B3 /* ApplicationLibrary.framework */;
-@@ -1678,8 +1674,7 @@
+@@ -1678,7 +1674,6 @@
  				3ACE5E012EE1A91100644196 /* XCRemoteSwiftPackageReference "CodeEditSourceEditor" */,
  				3A4CA8CA2F75381F009C36CA /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
  				3A5AA1B82F7DB10900BA2A0D /* XCRemoteSwiftPackageReference "plcrashreporter" */,
@@ -368,9 +380,26 @@ index 36d0bcb..6f1ce70 100644
  				3AC89DD32FCD9E3B002A14E8 /* XCRemoteSwiftPackageReference "DeviceKit" */,
  				3AFE5E012FF1A00100C0FFE1 /* XCRemoteSwiftPackageReference "swift-perception" */,
  			);
- 			productRefGroup = 3AEC20C72A45991900A63465 /* Products */;
-@@ -4086,14 +4081,6 @@
- 				minimumVersion = 4.0.0;
+@@ -3110,7 +3105,7 @@
+ 				ENABLE_PREVIEWS = YES;
+ 				GENERATE_INFOPLIST_FILE = YES;
+ 				INFOPLIST_FILE = SFI/Info.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = "sing-box";
++				INFOPLIST_KEY_CFBundleDisplayName = "sing-boxHX";
+ 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+ 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+ 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+@@ -3153,7 +3148,7 @@
+ 				ENABLE_PREVIEWS = YES;
+ 				GENERATE_INFOPLIST_FILE = YES;
+ 				INFOPLIST_FILE = SFI/Info.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = "sing-box";
++				INFOPLIST_KEY_CFBundleDisplayName = "sing-boxHX";
+ 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+ 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+ 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+@@ -4095,14 +4090,6 @@
+ 				minimumVersion = 4.0.1;
  			};
  		};
 -		3AC6CFCF2FC07CA200F5B0AE /* XCRemoteSwiftPackageReference "libghostty-spm" */ = {
@@ -378,13 +407,13 @@ index 36d0bcb..6f1ce70 100644
 -			repositoryURL = "https://github.com/Lakr233/libghostty-spm";
 -			requirement = {
 -				kind = upToNextMajorVersion;
--				minimumVersion = 2.2.2026100703;
+-				minimumVersion = 2.2.2026121401;
 -			};
 -		};
  		3AC89DD32FCD9E3B002A14E8 /* XCRemoteSwiftPackageReference "DeviceKit" */ = {
  			isa = XCRemoteSwiftPackageReference;
  			repositoryURL = "https://github.com/devicekit/DeviceKit.git";
-@@ -4188,19 +4184,9 @@
+@@ -4188,16 +4175,6 @@
  			package = 3AD0F1022FD1000100000003 /* XCRemoteSwiftPackageReference "LegacyBinaryCodable" */;
  			productName = LegacyBinaryCodable;
  		};
@@ -401,17 +430,12 @@ index 36d0bcb..6f1ce70 100644
  		3AFE5E012FF1A00100C0FFE2 /* Perception */ = {
  			isa = XCSwiftPackageProductDependency;
  			package = 3AFE5E012FF1A00100C0FFE1 /* XCRemoteSwiftPackageReference "swift-perception" */;
- 			productName = Perception;
- 		};
- /* End XCSwiftPackageProductDependency section */
- 	};
- 	rootObject = 3AEC20BD2A45991900A63465 /* Project object */;
 diff --git a/sing-box.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved b/sing-box.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
-index 0abf72d..6012799 100644
+index bd40810..fa0da6c 100644
 --- a/sing-box.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 +++ b/sing-box.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 @@ -55,15 +55,6 @@
-         "version" : "5.8.0"
+         "version" : "5.10.0"
        }
      },
 -    {
@@ -419,8 +443,8 @@ index 0abf72d..6012799 100644
 -      "kind" : "remoteSourceControl",
 -      "location" : "https://github.com/Lakr233/DisplayLink.git",
 -      "state" : {
--        "revision" : "41bea2661e04bebcb1c4f15fc0b6197850100fdd",
--        "version" : "3.0.1"
+-        "revision" : "dbe72cc026bed8996c3a0c01f1ad12720770afbd",
+-        "version" : "3.0.2"
 -      }
 -    },
      {
@@ -435,17 +459,21 @@ index 0abf72d..6012799 100644
 -      "kind" : "remoteSourceControl",
 -      "location" : "https://github.com/Lakr233/libghostty-spm",
 -      "state" : {
--        "revision" : "cffef22c16dd61d22ebef539ae2ff1624db77363",
--        "version" : "2.2.2026100703"
+-        "revision" : "acf74c66c945c029ccd3bc3901742a9a32329828",
+-        "version" : "2.2.2026121401"
 -      }
 -    },
      {
        "identity" : "networkimage",
        "kind" : "remoteSourceControl",
-@@ -145,15 +127,6 @@
-         "version" : "1.6.0"
-       }
-     },
+@@ -141,17 +123,8 @@
+       "kind" : "remoteSourceControl",
+       "location" : "https://github.com/apple/swift-collections.git",
+       "state" : {
+-        "revision" : "1fafba0208bc3daf47ecd707fc41d2f40c4337e7",
+-        "version" : "1.7.7"
+-      }
+-    },
 -    {
 -      "identity" : "swift-issue-reporting",
 -      "kind" : "remoteSourceControl",
@@ -453,12 +481,12 @@ index 0abf72d..6012799 100644
 -      "state" : {
 -        "revision" : "b23bb4493c439d3e05152bc167014235ba3d47fc",
 -        "version" : "2.1.2"
--      }
--    },
++        "revision" : "a0cb0954ecb21e4e31b0070e6ed5674e8556685a",
++        "version" : "1.6.0"
+       }
+     },
      {
-       "identity" : "swift-markdown-ui",
-       "kind" : "remoteSourceControl",
-@@ -243,7 +216,16 @@
+@@ -243,6 +216,15 @@
          "revision" : "da6fe9beb4f7f67beb75914ca8e0d48ae48d6406",
          "version" : "0.25.10"
        }
@@ -474,39 +502,3 @@ index 0abf72d..6012799 100644
      }
    ],
    "version" : 3
- }
-diff --git a/sing-box.xcodeproj/project.pbxproj b/sing-box.xcodeproj/project.pbxproj
-index 36d0bcb..34d411b 100644
---- a/sing-box.xcodeproj/project.pbxproj
-+++ b/sing-box.xcodeproj/project.pbxproj
-@@ -3103,7 +3103,7 @@
- 				ENABLE_PREVIEWS = YES;
- 				GENERATE_INFOPLIST_FILE = YES;
- 				INFOPLIST_FILE = SFI/Info.plist;
--				INFOPLIST_KEY_CFBundleDisplayName = "sing-box";
-+				INFOPLIST_KEY_CFBundleDisplayName = "sing-boxHX";
- 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
- 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
- 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-@@ -3146,7 +3146,7 @@
- 				ENABLE_PREVIEWS = YES;
- 				GENERATE_INFOPLIST_FILE = YES;
- 				INFOPLIST_FILE = SFI/Info.plist;
--				INFOPLIST_KEY_CFBundleDisplayName = "sing-box";
-+				INFOPLIST_KEY_CFBundleDisplayName = "sing-boxHX";
- 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
- 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
- 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-diff --git a/Library/Shared/FilePath.swift b/Library/Shared/FilePath.swift
-index fbd9e3e..29d1884 100644
---- a/Library/Shared/FilePath.swift
-+++ b/Library/Shared/FilePath.swift
-@@ -5,6 +5,8 @@ public enum FilePath {
-     public static let groupName = AppConfiguration.appGroupID
- 
-     private static let defaultSharedDirectory: URL! = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupName)
-+        ?? FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.io.nekohasekai.sfa")
-+        ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
- 
-     #if os(iOS)
-         public static let sharedDirectory = defaultSharedDirectory!

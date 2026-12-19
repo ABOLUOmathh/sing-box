@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release Tag (e.g. v1.14.9-hx.1)'
+        description: 'Release Tag (e.g. v1.14.10-hx.1)'
         required: false
         default: ''
 
@@ -43,7 +43,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
 
       - name: Install Apple build tools
@@ -66,7 +66,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.9-hx.1"
+            TAG_NAME="v1.14.10-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -141,7 +141,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
 
       - name: Setup OpenJDK 17
@@ -163,7 +163,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.9-hx.1"
+            TAG_NAME="v1.14.10-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -248,9 +248,9 @@ jobs:
 
           # 3. Synchronize version.properties
           cat > clients/android/version.properties <<EOF
-          VERSION_CODE=754
+          VERSION_CODE=759
           VERSION_NAME=${VERSION}
-          GO_VERSION=go1.26.11
+          GO_VERSION=go1.26.12
           EOF
 
           # 4. Apply custom package name, app name, update check redirection & silent update prompt
@@ -353,7 +353,7 @@ jobs:
           cd "$ROOT_DIR"
           cat > "$ROOT_DIR/android-dist/SFA-version-metadata.json" << EOF
           {
-            "version_code": 754,
+            "version_code": 759,
             "version_name": "${VERSION}"
           }
           EOF
@@ -419,7 +419,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
 
       - name: Patch Go for Windows ARM64
@@ -434,7 +434,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.9-hx.1"
+            TAG_NAME="v1.14.10-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -561,13 +561,13 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: clients/desktop/package.json
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -581,7 +581,7 @@ jobs:
           pip install ziglang
           echo "$HOME/.local/bin" >> $GITHUB_PATH
           corepack disable || true
-          npm install -g pnpm@11.28.9
+          npm install -g pnpm@12.28.0
 
       - name: Determine Version
         run: |
@@ -590,7 +590,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.9-hx.1"
+            TAG_NAME="v1.14.10-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -632,23 +632,23 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: clients/desktop/package.json
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-pc-windows-msvc, i686-pc-windows-msvc, aarch64-pc-windows-msvc
+          targets: x86_64-pc-windows-msvc, aarch64-pc-windows-msvc
 
       - name: Setup pnpm
         run: |
           corepack disable || true
-          npm install -g pnpm@11.28.9
+          npm install -g pnpm@12.28.0
         shell: bash
 
       - name: Determine Version
@@ -658,7 +658,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.9-hx.1"
+            TAG_NAME="v1.14.10-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -707,7 +707,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.9-hx.1"
+            TAG_NAME="v1.14.10-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -738,7 +738,7 @@ jobs:
             ## sing-boxHX ${{ env.VERSION }} (Full-Matrix Release with Custom Branding)
 
             ### 🇨🇳 中文说明 (Chinese Description)
-            基于官方 sing-box **v1.14.9** 深度适配四大专有协议，对齐官方标准实现 **全平台、全架构全量构建**（涵盖 Windows/macOS/Linux/Android/iOS 官方五大全套客户端 SFW/SFM/SFL/SFA/SFI，以及 Linux/BSD/OpenWrt 路由器全系资产，总计 140+ 产物）。
+            基于官方 sing-box **v1.14.10** 深度适配四大专有协议，对齐官方标准实现 **全平台、全架构全量构建**（涵盖 Windows/macOS/Linux/Android/iOS 官方五大全套客户端 SFW/SFM/SFL/SFA/SFI，以及 Linux/BSD/OpenWrt 路由器全系资产，总计 140+ 产物）。
 
             #### 🏷️ 独立包名与应用名称（双开共存，互不干扰）
             - **iOS 苹果端**:
@@ -787,7 +787,7 @@ jobs:
               - **越狱环境 (Jailbreak DEB)**: `SFI-HX-${{ env.VERSION }}-iphoneos-arm64.deb` (rootless) 与 `arm64e.deb` (rootful)。
               - **二次开发 SDK (带精准版本号)**: `Libbox-HX-${{ env.VERSION }}.xcframework.zip`。
             - **Windows 桌面端 (SFW-HX 官方多架构图形安装包)**:
-              - **SFW-HX 客户端 (EXE)**: `SFW-HX-${{ env.VERSION }}-x64.exe` (64位标准版), `SFW-HX-${{ env.VERSION }}-x86.exe` (32位老旧 PC), `SFW-HX-${{ env.VERSION }}-arm64.exe` (骁龙 X / ARM64 PC)。
+              - **SFW-HX 客户端 (EXE)**: `SFW-HX-${{ env.VERSION }}-x64.exe` (64位标准版), `SFW-HX-${{ env.VERSION }}-arm64.exe` (骁龙 X / ARM64 PC)。
               - **命令行内核 (CLI Core)**: `sing-box-${{ env.VERSION }}-windows-amd64.zip`、`arm64.zip`、`386.zip`。
             - **macOS 桌面端 (SFM-HX 官方多架构原生图形客户端)**:
               - **SFM-HX 客户端 (DMG / PKG / ZIP 全覆盖)**:
@@ -810,4 +810,4 @@ jobs:
             ---
 
             ### 🇺🇸 English Description
-            Custom full-matrix release of sing-box **v1.14.9** with native support for 4 custom protocols, dual-channel latency testing, custom package branding (`io.nekohasekai.sfa.hx`, `sing-boxHX`), dual-app coexistence IPA/APKs, official desktop clients suite (SFW-HX, SFM-HX, SFL-HX), full OpenWrt/Arch/Alpine package matrix, and cross-platform core binaries.
+            Custom full-matrix release of sing-box **v1.14.10** with native support for 4 custom protocols, dual-channel latency testing, custom package branding (`io.nekohasekai.sfa.hx`, `sing-boxHX`), dual-app coexistence IPA/APKs, official desktop clients suite (SFW-HX, SFM-HX, SFL-HX), full OpenWrt/Arch/Alpine package matrix, and cross-platform core binaries.
