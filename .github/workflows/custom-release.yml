@@ -10,14 +10,25 @@ on:
         description: 'Release Tag (e.g. v1.14.10-hx.1)'
         required: false
         default: ''
+      apple_runner:
+        description: 'macOS runner for the Apple jobs (macos-15-intel if arm64 runners queue too long)'
+        required: false
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-15-intel
 
 permissions:
   contents: write
 
 jobs:
-  build-ios:
-    name: Build iOS TrollStore IPA & Libbox
-    runs-on: macos-15-intel
+  build-apple-libbox:
+    name: Build Apple Libbox.xcframework
+    runs-on: ${{ inputs.apple_runner || 'macos-15' }}
+    outputs:
+      tag: ${{ steps.version_step.outputs.tag }}
+      version: ${{ steps.version_step.outputs.version }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,17 +38,12 @@ jobs:
 
       - name: Select Xcode 16
         run: |
-          if [ -d /Applications/Xcode_16.4.app ]; then
-            sudo xcode-select -s /Applications/Xcode_16.4.app
-          elif [ -d /Applications/Xcode_16.3.app ]; then
-            sudo xcode-select -s /Applications/Xcode_16.3.app
-          elif [ -d /Applications/Xcode_16.2.app ]; then
-            sudo xcode-select -s /Applications/Xcode_16.2.app
-          elif [ -d /Applications/Xcode_16.1.app ]; then
-            sudo xcode-select -s /Applications/Xcode_16.1.app
-          else
-            sudo xcode-select -s /Applications/Xcode.app
-          fi
+          for app in Xcode_16.4 Xcode_16.3 Xcode_16.2 Xcode_16.1 Xcode; do
+            if [ -d "/Applications/${app}.app" ]; then
+              sudo xcode-select -s "/Applications/${app}.app"
+              break
+            fi
+          done
           xcodebuild -version
 
       - name: Setup Go
@@ -46,15 +52,8 @@ jobs:
           go-version: '1.26.12'
           cache: false
 
-      - name: Install Apple build tools
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_UPGRADE: "1"
-          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+      - name: Install gomobile
         run: |
-          brew unlink openssl@1.1 2>/dev/null || true
-          brew install dpkg ldid || (brew link --overwrite openssl@3 2>/dev/null || true; command -v ldid >/dev/null && command -v dpkg-deb >/dev/null)
-          command -v ldid && command -v dpkg-deb
           make lib_install
           echo "$HOME/go/bin" >> $GITHUB_PATH
 
@@ -69,36 +68,112 @@ jobs:
             TAG_NAME="v1.14.10-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
-          echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
           echo "VERSION=$VERSION" >> $GITHUB_ENV
           echo "tag=$TAG_NAME" >> $GITHUB_OUTPUT
           echo "version=$VERSION" >> $GITHUB_OUTPUT
-
-      - name: Apply Apple customization patch
-        run: |
-          if [ -f .github/apple_custom.patch ]; then
-            echo "Applying apple_custom.patch..."
-            cd clients/apple
-            git apply --verbose ../../.github/apple_custom.patch
-            cd ../..
-          fi
 
       - name: Build Libbox.xcframework (iOS 15.0+ & macOS 13.0+)
         run: |
           export PATH="$PATH:$HOME/go/bin"
           go run ./cmd/internal/build_libbox -target apple -platform ios,macos
-          rm -rf clients/apple/Libbox.xcframework
-          cp -R Libbox.xcframework clients/apple/Libbox.xcframework
           mkdir -p ios-dist
           zip -qry9 "ios-dist/Libbox-HX-${VERSION}.xcframework.zip" Libbox.xcframework
 
+      - name: Upload Libbox
+        uses: actions/upload-artifact@v4
+        with:
+          name: apple-libbox
+          path: ios-dist/*
+
+  build-apple:
+    name: Build Apple ${{ matrix.name }}
+    needs: build-apple-libbox
+    runs-on: ${{ inputs.apple_runner || 'macos-15' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iOS TrollStore IPA
+            artifact: apple-ipa
+            ldid: true
+          - name: iOS Jailbreak Deb
+            artifact: apple-jailbreak
+            ldid: true
+            dpkg: true
+          - name: SFM Multi-Arch
+            artifact: apple-sfm
+    env:
+      VERSION: ${{ needs.build-apple-libbox.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Select Xcode 16
+        run: |
+          for app in Xcode_16.4 Xcode_16.3 Xcode_16.2 Xcode_16.1 Xcode; do
+            if [ -d "/Applications/${app}.app" ]; then
+              sudo xcode-select -s "/Applications/${app}.app"
+              break
+            fi
+          done
+          xcodebuild -version
+
+      - name: Install ldid (Procursus prebuilt)
+        if: matrix.ldid
+        env:
+          LDID_VERSION: v2.1.5-procursus8
+        run: |
+          case "$(uname -m)" in
+            arm64) asset=ldid_macosx_arm64; sum=99b8c3052c188184e259b9c512f8ceb7c40ca89e44c99bb96b38c4bd635ff4df ;;
+            x86_64) asset=ldid_macosx_x86_64; sum=d15baf446b7908b202210f3d852e8ba794c6fba4d7f83fe55f9db89b2a2ff9f6 ;;
+            *) echo "unsupported runner arch $(uname -m)"; exit 1 ;;
+          esac
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bin/ldid" \
+            "https://github.com/ProcursusTeam/ldid/releases/download/${LDID_VERSION}/${asset}"
+          echo "${sum}  $RUNNER_TEMP/bin/ldid" | shasum -a 256 -c -
+          chmod +x "$RUNNER_TEMP/bin/ldid"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Install dpkg
+        if: matrix.dpkg
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+        run: |
+          brew install dpkg
+          command -v dpkg-deb
+
+      - name: Apply Apple customization patch
+        run: |
+          cd clients/apple
+          git apply --verbose ../../.github/apple_custom.patch
+
+      - name: Download Libbox
+        uses: actions/download-artifact@v4
+        with:
+          name: apple-libbox
+          path: libbox-dist
+
+      - name: Unpack Libbox.xcframework
+        run: |
+          rm -rf clients/apple/Libbox.xcframework
+          unzip -q "libbox-dist/Libbox-HX-${VERSION}.xcframework.zip" -d clients/apple
+          mkdir -p ios-dist
+
       - name: Package iOS TrollStore & Sideload IPA
+        if: matrix.artifact == 'apple-ipa'
         run: |
           chmod +x .github/package_ipa.sh
-          .github/package_ipa.sh "${{ env.VERSION }}"
+          .github/package_ipa.sh "${VERSION}"
           cp clients/apple/build/*trollstore.ipa ios-dist/
 
       - name: Build iOS Jailbreak Deb (Optional)
+        if: matrix.artifact == 'apple-jailbreak'
         run: |
           python3 -c '
           import os
@@ -114,18 +189,19 @@ jobs:
               with open(pkg_sh, "w") as f:
                   f.write(s)
           '
-          (CUSTOM_VERSION="${{ env.VERSION }}" make -C clients/apple build_ios_deb && cp clients/apple/build/jailbreak/*.deb ios-dist/) || echo "Jailbreak deb build skipped"
+          (CUSTOM_VERSION="${VERSION}" make -C clients/apple build_ios_deb && cp clients/apple/build/jailbreak/*.deb ios-dist/) || echo "Jailbreak deb build skipped"
 
       - name: Build and Package SFM Multi-Arch (Apple, Intel, Universal)
+        if: matrix.artifact == 'apple-sfm'
         env:
           DISABLE_SWIFTLINT: "1"
         run: |
-          bash .github/package_sfm.sh "${{ env.VERSION }}" "$PWD/ios-dist"
+          bash .github/package_sfm.sh "${VERSION}" "$PWD/ios-dist"
 
-      - name: Upload Apple artifacts (iOS & macOS)
+      - name: Upload Apple artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: apple-artifacts
+          name: ${{ matrix.artifact }}
           path: ios-dist/*
 
   build-android:
@@ -694,8 +770,8 @@ jobs:
   publish-release:
     name: Publish Full-Matrix GitHub Release
     runs-on: ubuntu-latest
-    needs: [build-ios, build-android, build-core, build-desktop-linux, build-desktop-windows]
-    if: always() && needs.build-ios.result == 'success' && needs.build-android.result == 'success' && needs.build-desktop-linux.result == 'success' && needs.build-desktop-windows.result == 'success' && (needs.build-core.result == 'success' || needs.build-core.result == 'failure')
+    needs: [build-apple, build-android, build-core, build-desktop-linux, build-desktop-windows]
+    if: always() && needs.build-apple.result == 'success' && needs.build-android.result == 'success' && needs.build-desktop-linux.result == 'success' && needs.build-desktop-windows.result == 'success' && (needs.build-core.result == 'success' || needs.build-core.result == 'failure')
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
