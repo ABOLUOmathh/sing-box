@@ -20,7 +20,7 @@ index 9abee43..89fbb33 100644
              } else {
                  self
 diff --git a/ApplicationLibrary/Views/Abstract/ViewModifiers.swift b/ApplicationLibrary/Views/Abstract/ViewModifiers.swift
-index 8106a8f..7a58009 100644
+index 1c2b670..2849dcf 100644
 --- a/ApplicationLibrary/Views/Abstract/ViewModifiers.swift
 +++ b/ApplicationLibrary/Views/Abstract/ViewModifiers.swift
 @@ -125,14 +125,9 @@ public extension View {
@@ -41,7 +41,7 @@ index 8106a8f..7a58009 100644
          #endif
      }
  }
-@@ -194,14 +189,9 @@ private struct CardStyleModifier: ViewModifier {
+@@ -210,14 +205,9 @@ private struct CardStyleModifier: ViewModifier {
      @Environment(\.colorScheme) private var colorScheme
  
      func body(content: Content) -> some View {
@@ -351,7 +351,7 @@ index 1be0688..35633fc 100644
          }
      }
 diff --git a/sing-box.xcodeproj/project.pbxproj b/sing-box.xcodeproj/project.pbxproj
-index 9f5ffaf..0f2c11d 100644
+index d884aa8..aa9a09e 100644
 --- a/sing-box.xcodeproj/project.pbxproj
 +++ b/sing-box.xcodeproj/project.pbxproj
 @@ -50,8 +50,6 @@
