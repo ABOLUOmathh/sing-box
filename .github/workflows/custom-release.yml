@@ -840,13 +840,13 @@ jobs:
                - 原生实现自定义 AES-CTR 流加密与 MD5 密钥推导 (KDF)。
                - 包含 `MD5(password + "_onesocks")` 校验头与首包目的地址无缝写入。
                - 完整支持 Native UDP 报文与 UOT (UDP over TCP) 隧道。
-            3. **HeySocks XHTTP**
+            3. **自定义 XHTTP (xstream)**
                - 专有 xstream 传输协议，AES-128-CTR 加密。
                - 128 字节 fake-net bootstrap 引导帧握手。
                - 完整支持 TCP / Native UDP / UOT。
-            4. **Shadowsocks 2022 (BLACKSTONE)**
+            4. **Shadowsocks 2022 兼容扩展**
                - 兼容 `2022-blake3-aes-128-gcm`。
-               - 自动解析 `identityPSK:masterPSK#BLACKSTONE`。
+               - 自动识别带兼容标记的 `identityPSK:masterPSK` 密钥。
                - 挂载 27 字节 fixedPlain 附带 `MD5(base64(masterPSK))` 校验头，缺少显式 UDP 配置时自动启用 UOT。
             5. **智能双通道真实测速**
                - 直连节点（`DIRECT`）自动测速百度（connect 延迟 10~25ms）。
