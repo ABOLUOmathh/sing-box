@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release Tag (e.g. v1.14.11-hx.1)'
+        description: 'Release Tag (e.g. v1.14.12-hx.1)'
         required: false
         default: ''
       apple_runner:
@@ -65,7 +65,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.11-hx.1"
+            TAG_NAME="v1.14.12-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "VERSION=$VERSION" >> $GITHUB_ENV
@@ -239,7 +239,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.11-hx.1"
+            TAG_NAME="v1.14.12-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -452,7 +452,7 @@ jobs:
           - { goos: linux, goarch: amd64, deb: amd64, rpm: x86_64, pacman: x86_64, alpine: x86_64, openwrt: "x86_64" }
           - { goos: linux, goarch: arm64, deb: arm64, rpm: aarch64, pacman: aarch64, alpine: aarch64, openwrt: "aarch64_cortex-a53 aarch64_cortex-a72 aarch64_cortex-a76 aarch64_generic" }
           - { goos: linux, goarch: "386", deb: i386, rpm: i386, alpine: x86, openwrt: "i386_pentium4" }
-          - { goos: linux, goarch: arm, goarm: "7", deb: armhf, rpm: armv7hl, pacman: armv7hl, alpine: armv7, name_suffix: "armv7", openwrt: "arm_cortex-a5_vfpv4 arm_cortex-a7_neon-vfpv4 arm_cortex-a7_vfpv4 arm_cortex-a8_vfpv3 arm_cortex-a9_neon arm_cortex-a9_vfpv3-d16 arm_cortex-a15_neon-vfpv4" }
+          - { goos: linux, goarch: arm, goarm: "7", deb: armhf, rpm: armv7hl, pacman: armv7h, alpine: armv7, name_suffix: "armv7", openwrt: "arm_cortex-a5_vfpv4 arm_cortex-a7_neon-vfpv4 arm_cortex-a7_vfpv4 arm_cortex-a8_vfpv3 arm_cortex-a9_neon arm_cortex-a9_vfpv3-d16 arm_cortex-a15_neon-vfpv4" }
           - { goos: linux, goarch: arm, goarm: "6", deb: armel, rpm: armv6hl, name_suffix: "armv6", openwrt: "arm_arm1176jzf-s_vfp" }
           - { goos: linux, goarch: arm, goarm: "5", name_suffix: "armv5", openwrt: "arm_arm926ej-s arm_cortex-a7 arm_cortex-a9 arm_fa526 arm_xscale" }
 
@@ -510,7 +510,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.11-hx.1"
+            TAG_NAME="v1.14.12-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -666,7 +666,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.11-hx.1"
+            TAG_NAME="v1.14.12-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -734,7 +734,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.11-hx.1"
+            TAG_NAME="v1.14.12-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -783,7 +783,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.11-hx.1"
+            TAG_NAME="v1.14.12-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -802,88 +802,144 @@ jobs:
           cat sha256sums.txt
           cd ..
 
-      - name: Publish Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ env.TAG_NAME }}
-          name: sing-boxHX ${{ env.VERSION }} (Full Matrix Release)
-          draft: false
-          prerelease: false
-          files: release-artifacts/*
-          body: |
-            ## sing-boxHX ${{ env.VERSION }} (Full-Matrix Release with Custom Branding)
+      - name: Publish Release (rate-limit safe)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
 
-            ### 🇨🇳 中文说明 (Chinese Description)
-            基于官方 sing-box **v1.14.11** 深度适配四大专有协议，对齐官方标准实现 **全平台、全架构全量构建**（涵盖 Windows/macOS/Linux/Android/iOS 官方五大全套客户端 SFW/SFM/SFL/SFA/SFI，以及 Linux/BSD/OpenWrt 路由器全系资产，总计 140+ 产物）。
+          cat > release-body.md <<'EOF_BODY'
+          ## sing-boxHX __VERSION__ (Full-Matrix Release with Custom Branding)
 
-            #### 🏷️ 独立包名与应用名称（双开共存，互不干扰）
-            - **iOS 苹果端**:
-              - 巨魔免签 IPA: 包名 `io.nekohasekai.sfa.hx`，应用显示名称 `sing-boxHX`。
-              - 越狱环境 DEB: 包名 `io.nekohasekai.sfajb.hx`，应用显示名称 `sing-boxHX JB`。
-              - 内置 Ghostty 视觉主题与免断连 fallback 选择器，保留完整 VPN Entitlements 权限。
-            - **Android 安卓端**:
-              - 应用包名 (`applicationId`): `io.nekohasekai.sfa.hx`
-              - 应用桌面显示名称: `sing-boxHX`
-              - 各组件 Authority 全局隔离，可与官方 sing-box / SFA 原版完全并存双开，配置与签名互不干扰！
-              - **应用内升级重定向**: 更新源已重定向至自定义 GitHub 仓库，提供 `SFA-version-metadata.json`，静默启动更新提示，避免误跳官方。
-            - **桌面端三剑客 (SFW / SFM / SFL)**:
-              - Windows: `SFW-HX` 独立图形安装包。
-              - macOS: `SFM-HX` 独立原生状态栏应用。
-              - Linux: `SFL-HX` 独立桌面客户端。
+          ### 🇨🇳 中文说明 (Chinese Description)
+          基于官方 sing-box **v1.14.12** 深度适配四大专有协议，对齐官方标准实现 **全平台、全架构全量构建**（涵盖 Windows/macOS/Linux/Android/iOS 官方五大全套客户端 SFW/SFM/SFL/SFA/SFI，以及 Linux/BSD/OpenWrt 路由器全系资产，总计 140+ 产物）。
 
-            #### 🌟 核心特性与适配协议 (Supported Protocols)
-            1. **Enhanced VLESS (VLESS-EH)**
-               - 支持 REALITY + xtls-rprx-vision 流控。
-               - 内置 MD5 `e` 动态握手认证与服务端 `h` 令牌回写拦截更新。
-               - 智能检测并抑制 `X25519MLKEM768` (ID 4588) 后量子扩展，防止 REALITY 首包被阻断。
-            2. **OneSocks**
-               - 原生实现自定义 AES-CTR 流加密与 MD5 密钥推导 (KDF)。
-               - 包含 `MD5(password + "_onesocks")` 校验头与首包目的地址无缝写入。
-               - 完整支持 Native UDP 报文与 UOT (UDP over TCP) 隧道。
-            3. **自定义 XHTTP (xstream)**
-               - 专有 xstream 传输协议，AES-128-CTR 加密。
-               - 128 字节 fake-net bootstrap 引导帧握手。
-               - 完整支持 TCP / Native UDP / UOT。
-            4. **Shadowsocks 2022 兼容扩展**
-               - 兼容 `2022-blake3-aes-128-gcm`。
-               - 自动识别带兼容标记的 `identityPSK:masterPSK` 密钥。
-               - 挂载 27 字节 fixedPlain 附带 `MD5(base64(masterPSK))` 校验头，缺少显式 UDP 配置时自动启用 UOT。
-            5. **智能双通道真实测速**
-               - 直连节点（`DIRECT`）自动测速百度（connect 延迟 10~25ms）。
-               - 代理节点智能测速 Google gstatic（真实网络往返延迟 60~80ms）。
+          #### 🏷️ 独立包名与应用名称（双开共存，互不干扰）
+          - **iOS 苹果端**:
+            - 巨魔免签 IPA: 包名 `io.nekohasekai.sfa.hx`，应用显示名称 `sing-boxHX`。
+            - 越狱环境 DEB: 包名 `io.nekohasekai.sfajb.hx`，应用显示名称 `sing-boxHX JB`。
+            - 内置 Ghostty 视觉主题与免断连 fallback 选择器，保留完整 VPN Entitlements 权限。
+          - **Android 安卓端**:
+            - 应用包名 (`applicationId`): `io.nekohasekai.sfa.hx`
+            - 应用桌面显示名称: `sing-boxHX`
+            - 各组件 Authority 全局隔离，可与官方 sing-box / SFA 原版完全并存双开，配置与签名互不干扰！
+            - **应用内升级重定向**: 更新源已重定向至自定义 GitHub 仓库，提供 `SFA-version-metadata.json`，静默启动更新提示，避免误跳官方。
+          - **桌面端三剑客 (SFW / SFM / SFL)**:
+            - Windows: `SFW-HX` 独立图形安装包。
+            - macOS: `SFM-HX` 独立原生状态栏应用。
+            - Linux: `SFL-HX` 独立桌面客户端。
 
-            #### 📱 全平台全架构资产指南 (Full Matrix Asset Guide)
-            - **Android 安卓移动端 (SFA-HX 官方规范前缀，首屏前排展示)**:
-              - **SFA-HX 客户端 (APK)**: `SFA-HX-${{ env.VERSION }}-arm64-v8a.apk`、`universal.apk`、`armeabi-v7a.apk`、`x86_64.apk`。
-              - **自更新元数据**: `SFA-version-metadata.json`。
-              - **二次开发 SDK (带精准版本号)**: `Libbox-HX-${{ env.VERSION }}.aar`。
-              - **Android 终端独立内核 (CLI Core)**: `sing-box-${{ env.VERSION }}-android-arm64.tar.gz`、`android-arm.tar.gz`、`android-amd64.tar.gz`、`android-386.tar.gz`（适配 Magisk / KernelSU / Box4Magisk / ShellCrash 等透明代理模块与 Termux 环境）。
-            - **iOS 苹果移动端 (SFI-HX 官方规范前缀)**:
-              - **巨魔免签独立双开 (TrollStore IPA)**: `SFI-HX-${{ env.VERSION }}-trollstore.ipa`，支持全套 VPN 权限。
-              - **越狱环境 (Jailbreak DEB)**: `SFI-HX-${{ env.VERSION }}-iphoneos-arm64.deb` (rootless) 与 `arm64e.deb` (rootful)。
-              - **二次开发 SDK (带精准版本号)**: `Libbox-HX-${{ env.VERSION }}.xcframework.zip`。
-            - **Windows 桌面端 (SFW-HX 官方多架构图形安装包)**:
-              - **SFW-HX 客户端 (EXE)**: `SFW-HX-${{ env.VERSION }}-x64.exe` (64位标准版), `SFW-HX-${{ env.VERSION }}-arm64.exe` (骁龙 X / ARM64 PC)。
-              - **命令行内核 (CLI Core)**: `sing-box-${{ env.VERSION }}-windows-amd64.zip`、`arm64.zip`、`386.zip`。
-            - **macOS 桌面端 (SFM-HX 官方多架构原生图形客户端)**:
-              - **SFM-HX 客户端 (DMG / PKG / ZIP 全覆盖)**:
-                - `Apple`: `SFM-HX-${{ env.VERSION }}-Apple.dmg`、`.pkg`、`.zip`（专为 M1/M2/M3/M4 Apple Silicon 芯片优化）
-                - `Intel`: `SFM-HX-${{ env.VERSION }}-Intel.dmg`、`.pkg`、`.zip`（专为 Intel 架构 Mac 优化）
-                - `Universal`: `SFM-HX-${{ env.VERSION }}-Universal.dmg`、`.pkg`、`.zip`（双架构通用包）
-              - **命令行内核 (CLI Core)**: `sing-box-${{ env.VERSION }}-darwin-arm64.tar.gz` 与 `darwin-amd64.tar.gz`。
-            - **Linux 桌面端 (SFL-HX 官方图形客户端)**:
-              - **SFL-HX 客户端**: `SFL-HX-${{ env.VERSION }}-amd64.deb`、`SFL-HX-${{ env.VERSION }}-x86_64.rpm`、`SFL-HX-${{ env.VERSION }}-x64.pkg.tar.zst`（带 Wayland 托盘与 polkit 提权服务）。
-            - **Linux 服务器 & 路由器全生态 (全架构纯内核)**:
-              - **通用归档**: 覆盖 Linux 全 CPU 架构（x86_64, i386, arm64, armv5/v6/v7, mips/mipsle/mips64, riscv64, loong64, s390x, ppc64le）。
-              - **Debian / Ubuntu**: 全架构 `.deb` 安装包。
-              - **CentOS / RHEL / Fedora**: 全架构 `.rpm` 安装包。
-              - **Arch Linux**: `.pkg.tar.zst` (pacman) 安装包。
-              - **Alpine Linux**: `.apk` 安装包。
-              - **OpenWrt 路由器**: 覆盖 31 种路由器微架构的 `.ipk` 与新版 OpenWrt `.apk` 格式包。
-            - **BSD 系统**:
-              - FreeBSD (amd64, arm64, 386, armv7) 与 OpenBSD (amd64, arm64)。
+          #### 🌟 核心特性与适配协议 (Supported Protocols)
+          1. **Enhanced VLESS (VLESS-EH)**
+             - 支持 REALITY + xtls-rprx-vision 流控。
+             - 内置 MD5 `e` 动态握手认证与服务端 `h` 令牌回写拦截更新。
+             - 智能检测并抑制 `X25519MLKEM768` (ID 4588) 后量子扩展，防止 REALITY 首包被阻断。
+          2. **OneSocks**
+             - 原生实现自定义 AES-CTR 流加密与 MD5 密钥推导 (KDF)。
+             - 包含 `MD5(password + "_onesocks")` 校验头与首包目的地址无缝写入。
+             - 完整支持 Native UDP 报文与 UOT (UDP over TCP) 隧道。
+          3. **自定义 XHTTP (xstream)**
+             - 专有 xstream 传输协议，AES-128-CTR 加密。
+             - 128 字节 fake-net bootstrap 引导帧握手。
+             - 完整支持 TCP / Native UDP / UOT。
+          4. **Shadowsocks 2022 兼容扩展**
+             - 兼容 `2022-blake3-aes-128-gcm`。
+             - 自动识别带兼容标记的 `identityPSK:masterPSK` 密钥。
+             - 挂载 27 字节 fixedPlain 附带 `MD5(base64(masterPSK))` 校验头，缺少显式 UDP 配置时自动启用 UOT。
+          5. **智能双通道真实测速**
+             - 直连节点（`DIRECT`）自动测速百度（connect 延迟 10~25ms）。
+             - 代理节点智能测速 Google gstatic（真实网络往返延迟 60~80ms）。
 
-            ---
+          #### 📱 全平台全架构资产指南 (Full Matrix Asset Guide)
+          - **Android 安卓移动端 (SFA-HX 官方规范前缀，首屏前排展示)**:
+            - **SFA-HX 客户端 (APK)**: `SFA-HX-__VERSION__-arm64-v8a.apk`、`universal.apk`、`armeabi-v7a.apk`、`x86_64.apk`。
+            - **自更新元数据**: `SFA-version-metadata.json`。
+            - **二次开发 SDK (带精准版本号)**: `Libbox-HX-__VERSION__.aar`。
+            - **Android 终端独立内核 (CLI Core)**: `sing-box-__VERSION__-android-arm64.tar.gz`、`android-arm.tar.gz`、`android-amd64.tar.gz`、`android-386.tar.gz`（适配 Magisk / KernelSU / Box4Magisk / ShellCrash 等透明代理模块与 Termux 环境）。
+          - **iOS 苹果移动端 (SFI-HX 官方规范前缀)**:
+            - **巨魔免签独立双开 (TrollStore IPA)**: `SFI-HX-__VERSION__-trollstore.ipa`，支持全套 VPN 权限。
+            - **越狱环境 (Jailbreak DEB)**: `SFI-HX-__VERSION__-iphoneos-arm64.deb` (rootless) 与 `arm64e.deb` (rootful)。
+            - **二次开发 SDK (带精准版本号)**: `Libbox-HX-__VERSION__.xcframework.zip`。
+          - **Windows 桌面端 (SFW-HX 官方多架构图形安装包)**:
+            - **SFW-HX 客户端 (EXE)**: `SFW-HX-__VERSION__-x64.exe` (64位标准版), `SFW-HX-__VERSION__-arm64.exe` (骁龙 X / ARM64 PC)。
+            - **命令行内核 (CLI Core)**: `sing-box-__VERSION__-windows-amd64.zip`、`arm64.zip`、`386.zip`。
+          - **macOS 桌面端 (SFM-HX 官方多架构原生图形客户端)**:
+            - **SFM-HX 客户端 (DMG / PKG / ZIP 全覆盖)**:
+              - `Apple`: `SFM-HX-__VERSION__-Apple.dmg`、`.pkg`、`.zip`（专为 M1/M2/M3/M4 Apple Silicon 芯片优化）
+              - `Intel`: `SFM-HX-__VERSION__-Intel.dmg`、`.pkg`、`.zip`（专为 Intel 架构 Mac 优化）
+              - `Universal`: `SFM-HX-__VERSION__-Universal.dmg`、`.pkg`、`.zip`（双架构通用包）
+            - **命令行内核 (CLI Core)**: `sing-box-__VERSION__-darwin-arm64.tar.gz` 与 `darwin-amd64.tar.gz`。
+          - **Linux 桌面端 (SFL-HX 官方图形客户端)**:
+            - **SFL-HX 客户端**: `SFL-HX-__VERSION__-amd64.deb`、`SFL-HX-__VERSION__-x86_64.rpm`、`SFL-HX-__VERSION__-x64.pkg.tar.zst`（带 Wayland 托盘与 polkit 提权服务）。
+          - **Linux 服务器 & 路由器全生态 (全架构纯内核)**:
+            - **通用归档**: 覆盖 Linux 全 CPU 架构（x86_64, i386, arm64, armv5/v6/v7, mips/mipsle/mips64, riscv64, loong64, s390x, ppc64le）。
+            - **Debian / Ubuntu**: 全架构 `.deb` 安装包。
+            - **CentOS / RHEL / Fedora**: 全架构 `.rpm` 安装包。
+            - **Arch Linux**: `.pkg.tar.zst` (pacman) 安装包。
+            - **Alpine Linux**: `.apk` 安装包。
+            - **OpenWrt 路由器**: 覆盖 31 种路由器微架构的 `.ipk` 与新版 OpenWrt `.apk` 格式包。
+          - **BSD 系统**:
+            - FreeBSD (amd64, arm64, 386, armv7) 与 OpenBSD (amd64, arm64)。
 
-            ### 🇺🇸 English Description
-            Custom full-matrix release of sing-box **v1.14.11** with native support for 4 custom protocols, dual-channel latency testing, custom package branding (`io.nekohasekai.sfa.hx`, `sing-boxHX`), dual-app coexistence IPA/APKs, official desktop clients suite (SFW-HX, SFM-HX, SFL-HX), full OpenWrt/Arch/Alpine package matrix, and cross-platform core binaries.
+          ---
+
+          ### 🇺🇸 English Description
+          Custom full-matrix release of sing-box **v1.14.12** with native support for 4 custom protocols, dual-channel latency testing, custom package branding (`io.nekohasekai.sfa.hx`, `sing-boxHX`), dual-app coexistence IPA/APKs, official desktop clients suite (SFW-HX, SFM-HX, SFL-HX), full OpenWrt/Arch/Alpine package matrix, and cross-platform core binaries.
+          EOF_BODY
+
+          python3 -c '
+          import os, textwrap
+          ver = os.environ["VERSION"]
+          with open("release-body.md", "r", encoding="utf-8") as f:
+              text = textwrap.dedent(f.read()).replace("__VERSION__", ver)
+          with open("release-body.md", "w", encoding="utf-8") as f:
+              f.write(text)
+          '
+
+          TITLE="sing-boxHX ${VERSION} (Full Matrix Release)"
+          if gh release view "${TAG_NAME}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release edit "${TAG_NAME}" \
+              -R "${GITHUB_REPOSITORY}" \
+              --title "${TITLE}" \
+              --notes-file release-body.md \
+              --draft=false \
+              --prerelease=false
+          else
+            gh release create "${TAG_NAME}" \
+              -R "${GITHUB_REPOSITORY}" \
+              --title "${TITLE}" \
+              --notes-file release-body.md \
+              --latest
+          fi
+
+          mapfile -t files < <(find release-artifacts -maxdepth 1 -type f | sort)
+          total="${#files[@]}"
+          echo "Uploading ${total} release assets sequentially with rate-limit backoff..."
+          idx=0
+          for f in "${files[@]}"; do
+            idx=$((idx + 1))
+            base="$(basename "$f")"
+            attempt=1
+            while true; do
+              if gh release upload "${TAG_NAME}" "$f" --clobber -R "${GITHUB_REPOSITORY}"; then
+                echo "[${idx}/${total}] Uploaded ${base}"
+                break
+              fi
+              if (( attempt >= 6 )); then
+                echo "::error::Failed to upload ${base} after ${attempt} attempts"
+                exit 1
+              fi
+              backoff=$(( attempt * 15 ))
+              echo "Upload failed for ${base} (attempt ${attempt}), retrying in ${backoff}s..."
+              sleep "${backoff}"
+              attempt=$((attempt + 1))
+            done
+            sleep 1
+          done
+
+          uploaded_count="$(gh release view "${TAG_NAME}" -R "${GITHUB_REPOSITORY}" --json assets --jq '[.assets[] | select(.state == "uploaded")] | length')"
+          echo "Verified uploaded asset count: ${uploaded_count} / expected ${total}"
+          if (( uploaded_count < total )); then
+            echo "::error::Uploaded asset count (${uploaded_count}) is less than expected (${total})"
+            exit 1
+          fi
