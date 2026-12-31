@@ -20,7 +20,7 @@ index 9abee43..89fbb33 100644
              } else {
                  self
 diff --git a/ApplicationLibrary/Views/Abstract/ViewModifiers.swift b/ApplicationLibrary/Views/Abstract/ViewModifiers.swift
-index 1c2b670..2849dcf 100644
+index 494f183..5b68825 100644
 --- a/ApplicationLibrary/Views/Abstract/ViewModifiers.swift
 +++ b/ApplicationLibrary/Views/Abstract/ViewModifiers.swift
 @@ -125,14 +125,9 @@ public extension View {
@@ -41,7 +41,7 @@ index 1c2b670..2849dcf 100644
          #endif
      }
  }
-@@ -210,14 +205,9 @@ private struct CardStyleModifier: ViewModifier {
+@@ -219,14 +214,9 @@ private struct CardStyleModifier: ViewModifier {
      @Environment(\.colorScheme) private var colorScheme
  
      func body(content: Content) -> some View {
@@ -258,6 +258,46 @@ index ab9aae4..51c7aa5 100644
              #endif
          }
      }
+diff --git a/IntentsExtension/ServiceIntents.swift b/IntentsExtension/ServiceIntents.swift
+index b407c60..f809f78 100644
+--- a/IntentsExtension/ServiceIntents.swift
++++ b/IntentsExtension/ServiceIntents.swift
+@@ -4,7 +4,7 @@ import Library
+ 
+ @available(iOS 16.0, *)
+ struct StartServiceIntent: AppIntent {
+-    #if os(iOS)
++    #if os(iOS) && compiler(>=6.3)
+         @available(iOS 27.0, *)
+         static var allowedExecutionTargets: IntentExecutionTargets { .main }
+     #endif
+@@ -53,7 +53,7 @@ struct StartServiceIntent: AppIntent {
+ 
+ @available(iOS 16.0, *)
+ struct RestartServiceIntent: AppIntent {
+-    #if os(iOS)
++    #if os(iOS) && compiler(>=6.3)
+         @available(iOS 27.0, *)
+         static var allowedExecutionTargets: IntentExecutionTargets { .main }
+     #endif
+@@ -84,7 +84,7 @@ struct RestartServiceIntent: AppIntent {
+ 
+ @available(iOS 16.0, *)
+ struct StopServiceIntent: AppIntent {
+-    #if os(iOS)
++    #if os(iOS) && compiler(>=6.3)
+         @available(iOS 27.0, *)
+         static var allowedExecutionTargets: IntentExecutionTargets { .main }
+     #endif
+@@ -109,7 +109,7 @@ struct StopServiceIntent: AppIntent {
+ 
+ @available(iOS 16.0, *)
+ struct ToggleServiceIntent: AppIntent {
+-    #if os(iOS)
++    #if os(iOS) && compiler(>=6.3)
+         @available(iOS 27.0, *)
+         static var allowedExecutionTargets: IntentExecutionTargets { .main }
+     #endif
 diff --git a/Library/Network/ExtensionProfile.swift b/Library/Network/ExtensionProfile.swift
 index f346e37..e5fb943 100644
 --- a/Library/Network/ExtensionProfile.swift
@@ -351,7 +391,7 @@ index 1be0688..35633fc 100644
          }
      }
 diff --git a/sing-box.xcodeproj/project.pbxproj b/sing-box.xcodeproj/project.pbxproj
-index d884aa8..aa9a09e 100644
+index 5ab4fe1..7c8e881 100644
 --- a/sing-box.xcodeproj/project.pbxproj
 +++ b/sing-box.xcodeproj/project.pbxproj
 @@ -50,8 +50,6 @@
@@ -363,7 +403,7 @@ index d884aa8..aa9a09e 100644
  		3AEAEE992A4F16430059612D /* Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3A096F862A4ED3DE00D4A2ED /* Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
  		3AEECBF22A6DF40A006A0E0C /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AF342B12A4AA520002B34AC /* NetworkExtension.framework */; };
  		3AEECC1A2A6DFA79006A0E0C /* io.nekohasekai.sfamt.system.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = 3AEECBF12A6DF40A006A0E0C /* io.nekohasekai.sfamt.system.systemextension */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-@@ -1124,8 +1122,6 @@
+@@ -1132,8 +1130,6 @@
  			packageProductDependencies = (
  				3A4A020C2B53E3DC004EFB87 /* QRCode */,
  				3A4CA8CB2F75381F009C36CA /* MarkdownUI */,
@@ -372,7 +412,7 @@ index d884aa8..aa9a09e 100644
  			);
  			productName = ApplicationLibrary;
  			productReference = 3A4EAD102A4FEAE6005435B3 /* ApplicationLibrary.framework */;
-@@ -1678,7 +1674,6 @@
+@@ -1686,7 +1682,6 @@
  				3ACE5E012EE1A91100644196 /* XCRemoteSwiftPackageReference "CodeEditSourceEditor" */,
  				3A4CA8CA2F75381F009C36CA /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
  				3A5AA1B82F7DB10900BA2A0D /* XCRemoteSwiftPackageReference "plcrashreporter" */,
@@ -380,7 +420,7 @@ index d884aa8..aa9a09e 100644
  				3AC89DD32FCD9E3B002A14E8 /* XCRemoteSwiftPackageReference "DeviceKit" */,
  				3AFE5E012FF1A00100C0FFE1 /* XCRemoteSwiftPackageReference "swift-perception" */,
  			);
-@@ -3110,7 +3105,7 @@
+@@ -3118,7 +3113,7 @@
  				ENABLE_PREVIEWS = YES;
  				GENERATE_INFOPLIST_FILE = YES;
  				INFOPLIST_FILE = SFI/Info.plist;
@@ -389,7 +429,7 @@ index d884aa8..aa9a09e 100644
  				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
  				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
  				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-@@ -3153,7 +3148,7 @@
+@@ -3161,7 +3156,7 @@
  				ENABLE_PREVIEWS = YES;
  				GENERATE_INFOPLIST_FILE = YES;
  				INFOPLIST_FILE = SFI/Info.plist;
@@ -398,7 +438,7 @@ index d884aa8..aa9a09e 100644
  				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
  				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
  				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-@@ -4095,14 +4090,6 @@
+@@ -4103,14 +4098,6 @@
  				minimumVersion = 4.0.1;
  			};
  		};
@@ -413,7 +453,7 @@ index d884aa8..aa9a09e 100644
  		3AC89DD32FCD9E3B002A14E8 /* XCRemoteSwiftPackageReference "DeviceKit" */ = {
  			isa = XCRemoteSwiftPackageReference;
  			repositoryURL = "https://github.com/devicekit/DeviceKit.git";
-@@ -4188,16 +4175,6 @@
+@@ -4196,16 +4183,6 @@
  			package = 3AD0F1022FD1000100000003 /* XCRemoteSwiftPackageReference "LegacyBinaryCodable" */;
  			productName = LegacyBinaryCodable;
  		};
