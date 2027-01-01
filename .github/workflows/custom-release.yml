@@ -7,17 +7,17 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release Tag (e.g. v1.14.12-hx.1)'
+        description: 'Release Tag (e.g. v1.14.13-hx.1)'
         required: false
         default: ''
       apple_runner:
         description: 'macOS runner for the Apple jobs (macos-15-intel if arm64 runners queue too long)'
         required: false
         type: choice
-        default: macos-15
+        default: macos-15-intel
         options:
-          - macos-15
           - macos-15-intel
+          - macos-15
 
 permissions:
   contents: write
@@ -25,7 +25,7 @@ permissions:
 jobs:
   build-apple-libbox:
     name: Build Apple Libbox.xcframework
-    runs-on: ${{ inputs.apple_runner || 'macos-15' }}
+    runs-on: ${{ inputs.apple_runner || 'macos-15-intel' }}
     outputs:
       tag: ${{ steps.version_step.outputs.tag }}
       version: ${{ steps.version_step.outputs.version }}
@@ -65,7 +65,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.12-hx.1"
+            TAG_NAME="v1.14.13-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "VERSION=$VERSION" >> $GITHUB_ENV
@@ -88,7 +88,7 @@ jobs:
   build-apple:
     name: Build Apple ${{ matrix.name }}
     needs: build-apple-libbox
-    runs-on: ${{ inputs.apple_runner || 'macos-15' }}
+    runs-on: ${{ inputs.apple_runner || 'macos-15-intel' }}
     strategy:
       fail-fast: false
       matrix:
@@ -239,7 +239,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.12-hx.1"
+            TAG_NAME="v1.14.13-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -510,7 +510,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.12-hx.1"
+            TAG_NAME="v1.14.13-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -666,7 +666,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.12-hx.1"
+            TAG_NAME="v1.14.13-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -734,7 +734,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.12-hx.1"
+            TAG_NAME="v1.14.13-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -783,7 +783,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
           else
-            TAG_NAME="v1.14.12-hx.1"
+            TAG_NAME="v1.14.13-hx.1"
           fi
           VERSION="${TAG_NAME#v}"
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
@@ -812,7 +812,7 @@ jobs:
           ## sing-boxHX __VERSION__ (Full-Matrix Release with Custom Branding)
 
           ### 🇨🇳 中文说明 (Chinese Description)
-          基于官方 sing-box **v1.14.12** 深度适配四大专有协议，对齐官方标准实现 **全平台、全架构全量构建**（涵盖 Windows/macOS/Linux/Android/iOS 官方五大全套客户端 SFW/SFM/SFL/SFA/SFI，以及 Linux/BSD/OpenWrt 路由器全系资产，总计 140+ 产物）。
+          基于官方 sing-box **v1.14.13** 深度适配四大专有协议，对齐官方标准实现 **全平台、全架构全量构建**（涵盖 Windows/macOS/Linux/Android/iOS 官方五大全套客户端 SFW/SFM/SFL/SFA/SFI，以及 Linux/BSD/OpenWrt 路由器全系资产，总计 140+ 产物）。
 
           #### 🏷️ 独立包名与应用名称（双开共存，互不干扰）
           - **iOS 苹果端**:
@@ -884,7 +884,7 @@ jobs:
           ---
 
           ### 🇺🇸 English Description
-          Custom full-matrix release of sing-box **v1.14.12** with native support for 4 custom protocols, dual-channel latency testing, custom package branding (`io.nekohasekai.sfa.hx`, `sing-boxHX`), dual-app coexistence IPA/APKs, official desktop clients suite (SFW-HX, SFM-HX, SFL-HX), full OpenWrt/Arch/Alpine package matrix, and cross-platform core binaries.
+          Custom full-matrix release of sing-box **v1.14.13** with native support for 4 custom protocols, dual-channel latency testing, custom package branding (`io.nekohasekai.sfa.hx`, `sing-boxHX`), dual-app coexistence IPA/APKs, official desktop clients suite (SFW-HX, SFM-HX, SFL-HX), full OpenWrt/Arch/Alpine package matrix, and cross-platform core binaries.
           EOF_BODY
 
           python3 -c '
